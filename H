@@ -1,0 +1,8 @@
+#ifndef KT_H
+#define KT_H
+
+void lab13(void);
+void lab14(void);
+void rotateRight(int *a, int n);
+
+#endif
