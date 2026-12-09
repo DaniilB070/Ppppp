@@ -1,0 +1,134 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <locale.h>
+
+double* full_elements(double *ptr_array, int size);
+double* calc_elements(double *ptr_array, int size);
+int put_elements(double *ptr_array, int size);
+int delete_k(double *ptr_arr, int size, int k);
+int insert_after_last_negative(double **ptr_arr, int size);
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    double *ptr_array = NULL;
+    int size;
+    int new_size;
+
+    printf("=== ЛАБОРАТОРНАЯ РАБОТА 17. ДИНАМИЧЕСКИЙ МАССИВ ===\n\n");
+
+    printf("Введите размер массива: ");
+    scanf("%d", &size);
+
+    if (size <= 0) {
+        printf("Ошибка: размер должен быть положительным!\n");
+        return -1;
+    }
+
+    ptr_array = (double*)malloc(size * sizeof(double));
+    if (ptr_array == NULL) {
+        puts("Ошибка выделения памяти!");
+        return -1;
+    }
+
+    printf("\n--- Заполнение массива ---\n");
+    full_elements(ptr_array, size);
+
+    printf("\nИсходный массив:\n");
+    put_elements(ptr_array, size);
+
+    printf("\n--- Преобразование элементов массива ---\n");
+    calc_elements(ptr_array, size);
+
+    printf("Массив после преобразования:\n");
+    put_elements(ptr_array, size);
+
+    printf("\n=== ЗАДАНИЕ 2.1: Удаление элемента ===\n");
+    int k;
+    printf("Введите индекс элемента для удаления (от 0 до %d): ", size - 1);
+    scanf("%d", &k);
+
+    if (k < 0 || k >= size) {
+        printf("Неверный индекс!\n");
+    } else {
+        new_size = delete_k(ptr_array, size, k);
+        size = new_size;
+        printf("Массив после удаления элемента с индексом %d:\n", k);
+        put_elements(ptr_array, size);
+    }
+
+    printf("\n=== ЗАДАНИЕ 2.2: Вставка -999 ===\n");
+    new_size = insert_after_last_negative(&ptr_array, size);
+    if (new_size > size) {
+        size = new_size;
+        printf("Массив после вставки -999 после последнего отрицательного:\n");
+        put_elements(ptr_array, size);
+    } else {
+        printf("Отрицательных элементов не найдено. Вставка не выполнена.\n");
+    }
+
+    free(ptr_array);
+    ptr_array = NULL;
+
+    printf("\nПамять успешно освобождена. Программа завершена.\n");
+    return 0;
+}
+
+double* full_elements(double *ptr_array, int size) {
+    for (int i = 0; i < size; i++) {
+        printf("Введите элемент [%d]: ", i);
+        scanf("%lf", &ptr_array[i]);
+    }
+    return ptr_array;
+}
+
+double* calc_elements(double *ptr_array, int size) {
+    for (int i = 0; i < size; i++) {
+        ptr_array[i] *= 2.0;
+    }
+    return ptr_array;
+}
+
+int put_elements(double *ptr_array, int size) {
+    for (int i = 0; i < size; i++) {
+        printf("%.2lf  ", ptr_array[i]);
+    }
+    printf("\n");
+    return 0;
+}
+
+int delete_k(double *ptr_arr, int size, int k) {
+    for (int i = k; i < size - 1; i++) {
+        ptr_arr[i] = ptr_arr[i + 1];
+    }
+    return size - 1;
+}
+
+int insert_after_last_negative(double **ptr_arr, int size) {
+    int last_neg = -1;
+
+    for (int i = 0; i < size; i++) {
+        if ((*ptr_arr)[i] < 0) {
+            last_neg = i;
+        }
+    }
+
+    if (last_neg == -1) {
+        return size;
+    }
+
+    double *new_arr = (double*)realloc(*ptr_arr, (size + 1) * sizeof(double));
+    if (new_arr == NULL) {
+        printf("Ошибка перевыделения памяти!\n");
+        return size;
+    }
+    *ptr_arr = new_arr;
+
+    for (int i = size; i > last_neg + 1; i--) {
+        (*ptr_arr)[i] = (*ptr_arr)[i - 1];
+    }
+
+    (*ptr_arr)[last_neg + 1] = -999.0;
+
+    return size + 1;
+}
